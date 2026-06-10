@@ -10,34 +10,17 @@ class CashRegister:
         - previous_transactions: list of transaction history for voiding/discounting.
         """
 
-        # Validate discount input: must be an integer between 0 and 100
+        # Validate discount input: must be an integer between 0 and 100 inclusive
         if isinstance(discount, int) and 0 <= discount <= 100:
-            self._discount = discount
+            self.discount = discount
         else:
             print("Not valid discount")
-            self._discount = 0
+            self.discount = 0
 
         # Initialize totals and storage
-        self.total = 0.0
+        self.total = 0  # must be integer, not float
         self.items = []
         self.previous_transactions = []
-
-    @property
-    def discount(self):
-        """Property getter for discount."""
-        return self._discount
-
-    @discount.setter
-    def discount(self, value):
-        """
-        Property setter for discount.
-        Ensures discount is an integer between 0–100.
-        Prints error message if invalid.
-        """
-        if isinstance(value, int) and 0 <= value <= 100:
-            self._discount = value
-        else:
-            print("Not valid discount")
 
     def add_item(self, item, price, quantity=1):
         """
@@ -67,12 +50,15 @@ class CashRegister:
             print("There is no discount to apply.")
             return
 
-        if self._discount > 0:
-            discount_amount = self.total * (self._discount / 100)
+        if self.discount > 0:
+            discount_amount = self.total * (self.discount / 100)
             self.total -= discount_amount
             # Remove last transaction from history
-            self.previous_transactions.pop()
-            return f"Discount applied: {self._discount}%"
+            last_transaction = self.previous_transactions.pop()
+            # Also remove the corresponding item from items list
+            if self.items:
+                self.items.pop()
+            return f"Discount applied: {self.discount}%"
         else:
             print("No discount to apply.")
 
@@ -83,9 +69,10 @@ class CashRegister:
         - Removes last transaction from previous_transactions.
         - Subtracts its value from total.
         - Removes last item from items list.
+        - If no transactions, prints message.
         """
         if not self.previous_transactions:
-            print("No transaction to void.")
+            print("There is no transaction to void.")
             return
 
         last_transaction = self.previous_transactions.pop()
